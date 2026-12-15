@@ -23,9 +23,12 @@ load tester is **open-loop** (Poisson arrivals) and reports **goodput**
 (interactive requests meeting the TTFT SLO), because closed-loop testers
 hide exactly the queueing delay that matters.
 
-Benchmark results: see [benchmarks/](benchmarks/) *(real-GPU numbers land
-there with raw CSVs and reproduction commands; nothing is claimed before
-it is measured).*
+First results (mock backend, mechanism validation):
+[benchmarks/mock-headline-results.md](benchmarks/mock-headline-results.md)
+— borrowed slots win when requests are short and completions frequent;
+reserved slots protect the interactive SLO when batch requests hold a
+slot for seconds. Real-GPU numbers land in [benchmarks/](benchmarks/)
+with raw CSVs; nothing is claimed before it is measured.
 
 ## Architecture
 
@@ -99,6 +102,7 @@ tuning knobs.
 - [x] Mock backend + test suite + docker-compose demo
 - [x] Helm chart (vLLM/SGLang), Grafana dashboard
 - [x] Open-loop load tester
+- [x] Mock headline experiment: reserved vs. borrowed slots, two regimes
 - [ ] Real-GPU benchmark: vLLM vs SGLang, reserved vs. borrowed slots
 - [ ] Failure-drill results (backend kill, batch flood, cold start)
 - [ ] Prefix-cache routing measurement with shared-prefix workloads

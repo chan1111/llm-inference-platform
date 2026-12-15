@@ -3,6 +3,13 @@
 Real-GPU results land here with raw CSVs and exact reproduction commands.
 No numbers are claimed in the README before they are measured here.
 
+Done so far:
+
+- [Mock headline experiment](mock-headline-results.md): reserved vs.
+  borrowed admission slots in two regimes (short/long service time).
+  Borrowed wins when completions are frequent; reserved protects the
+  interactive SLO when batch requests hold slots for seconds.
+
 Planned runs (single RTX 4090-class GPU, 7-8B model):
 
 1. **Reserved vs. borrowed slots** — mixed interactive/batch open-loop

@@ -1,0 +1,130 @@
+[
+  {
+    "regime": "short",
+    "config": {
+      "capacity": 8,
+      "reserved": 2,
+      "rate": 14.0,
+      "duration": 20.0,
+      "ttft_ms": 200,
+      "token_ms": 20,
+      "output_tokens": 32
+    },
+    "policy": "reserved",
+    "wall_seconds": 38.1,
+    "interactive": {
+      "offered": 36,
+      "ok": 36,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 210,
+      "ttft_p95_ms": 3080,
+      "goodput": 0.806,
+      "completed_per_second": 0.95
+    },
+    "batch": {
+      "offered": 225,
+      "ok": 225,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 9901,
+      "ttft_p95_ms": 16530,
+      "goodput": 0.036,
+      "completed_per_second": 5.91
+    }
+  },
+  {
+    "regime": "short",
+    "config": {
+      "capacity": 8,
+      "reserved": 2,
+      "rate": 14.0,
+      "duration": 20.0,
+      "ttft_ms": 200,
+      "token_ms": 20,
+      "output_tokens": 32
+    },
+    "policy": "borrowed",
+    "wall_seconds": 29.4,
+    "interactive": {
+      "offered": 36,
+      "ok": 36,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 381,
+      "ttft_p95_ms": 730,
+      "goodput": 1.0,
+      "completed_per_second": 1.22
+    },
+    "batch": {
+      "offered": 225,
+      "ok": 225,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 3043,
+      "ttft_p95_ms": 10035,
+      "goodput": 0.267,
+      "completed_per_second": 7.65
+    }
+  },
+  {
+    "regime": "long",
+    "config": {
+      "capacity": 6,
+      "reserved": 2,
+      "rate": 3.0,
+      "duration": 40.0,
+      "ttft_ms": 200,
+      "token_ms": 25,
+      "output_tokens": 96
+    },
+    "policy": "reserved",
+    "wall_seconds": 69.8,
+    "interactive": {
+      "offered": 15,
+      "ok": 15,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 209,
+      "ttft_p95_ms": 215,
+      "goodput": 1.0,
+      "completed_per_second": 0.22
+    },
+    "batch": {
+      "offered": 89,
+      "ok": 89,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 16108,
+      "ttft_p95_ms": 27476,
+      "goodput": 0.022,
+      "completed_per_second": 1.28
+    }
+  },
+  {
+    "regime": "long",
+    "config": {
+      "capacity": 6,
+      "reserved": 2,
+      "rate": 3.0,
+      "duration": 40.0,
+      "ttft_ms": 200,
+      "token_ms": 25,
+      "output_tokens": 96
+    },
+    "policy": "borrowed",
+    "wall_seconds": 48.9,
+    "interactive": {
+      "offered": 14,
+      "ok": 14,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 415,
+      "ttft_p95_ms": 1267,
+      "goodput": 0.786,
+      "completed_per_second": 0.29
+    },
+    "batch": {
+      "offered": 89,
+      "ok": 89,
+      "rejected_or_error": 0,
+      "ttft_p50_ms": 4103,
+      "ttft_p95_ms": 8760,
+      "goodput": 0.079,
+      "completed_per_second": 1.82
+    }
+  }
+]

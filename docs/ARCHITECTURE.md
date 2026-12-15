@@ -41,6 +41,15 @@ Batch requests also never jump ahead of a waiting interactive request.
 Rejected work gets HTTP 429 with `Retry-After` (backpressure) instead of
 unbounded queueing, which would convert overload into silent SLO failure.
 
+Measured (mock backend, `benchmarks/mock-headline-results.md`): neither
+policy dominates. With short service times and many slots, borrowing wins
+on both interactive tail latency and batch throughput, because reserved
+slots cap interactive burst absorption. With long service times, reserved
+slots hold interactive p95 TTFT at ~215 ms / 100% goodput while borrowing
+blows the 1000 ms SLO (p95 1267 ms) in exchange for +42% batch
+throughput. Size `RESERVED` for interactive burst concurrency, and pick
+the policy by service-time regime, not by dogma.
+
 ### 3. Routing: least-loaded vs. prefix-hash
 
 Prefix-hash routing approximates prefix-cache-aware routing: requests
