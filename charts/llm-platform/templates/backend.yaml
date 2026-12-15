@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-backend
+  labels:
+    {{- include "llm-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: backend
+  template:
+    metadata:
+      labels:
+        {{- include "llm-platform.labels" . | nindent 8 }}
+        app.kubernetes.io/component: backend
+    spec:
+      containers:
+        - name: backend
+          image: {{ .Values.backend.image }}
+          {{- if eq .Values.backend.engine "vllm" }}
+          args:
+            - --model
+            - {{ .Values.backend.model | quote }}
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8000"
+            {{- range .Values.backend.args }}
+            - {{ . | quote }}
+            {{- end }}
+          {{- else if eq .Values.backend.engine "sglang" }}
+          args:
+            - python3
+            - -m
+            - sglang.launch_server
+            - --model-path
+            - {{ .Values.backend.model | quote }}
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8000"
+            {{- range .Values.backend.args }}
+            - {{ . | quote }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - containerPort: 8000
+          env:
+            - name: HF_HOME
+              value: /model-cache
+            {{- range .Values.backend.env }}
+            - name: {{ .name }}
+              value: {{ .value | quote }}
+            {{- end }}
+          # Readiness = model loaded and serving, not just process alive.
+          # First boot downloads weights, hence the generous failure budget.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 60
+          resources:
+            requests:
+              cpu: {{ .Values.backend.resources.requests.cpu }}
+              memory: {{ .Values.backend.resources.requests.memory }}
+            limits:
+              memory: {{ .Values.backend.resources.limits.memory }}
+              {{- if gt (int .Values.backend.gpu) 0 }}
+              nvidia.com/gpu: {{ .Values.backend.gpu }}
+              {{- end }}
+          {{- if .Values.backend.modelCache.enabled }}
+          volumeMounts:
+            - name: model-cache
+              mountPath: /model-cache
+          {{- end }}
+      {{- if .Values.backend.modelCache.enabled }}
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-model-cache
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-backend
+  labels:
+    {{- include "llm-platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+{{- if .Values.backend.modelCache.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-model-cache
+  labels:
+    {{- include "llm-platform.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- if .Values.backend.modelCache.storageClass }}
+  storageClassName: {{ .Values.backend.modelCache.storageClass }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.backend.modelCache.size }}
+{{- end }}

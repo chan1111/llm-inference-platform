@@ -1,0 +1,48 @@
+# Default values. Override with --set or a values file per environment.
+
+gateway:
+  image: ghcr.io/chan1111/llm-inference-platform-gateway
+  tag: latest
+  replicas: 1
+  capacity: 16            # max concurrent requests admitted to backends
+  reserved: 4             # admission slots reserved for interactive traffic
+  maxQueue: 128
+  queueTimeoutSeconds: 30
+  routing: least_loaded   # least_loaded | prefix_hash
+  batchCanBorrowReserved: false
+  # API keys JSON. In production, inject via a Secret, not values.
+  apiKeysJson: >-
+    {"sk-demo-interactive": {"tenant": "demo-interactive", "traffic_class": "interactive"},
+     "sk-demo-batch": {"tenant": "demo-batch", "traffic_class": "batch"}}
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+backend:
+  # One backend deployment per entry. engine: vllm | sglang | mock
+  replicas: 1
+  engine: vllm
+  model: Qwen/Qwen3-8B
+  image: vllm/vllm-openai:latest
+  gpu: 1                  # nvidia.com/gpu limit; set 0 for mock/CPU
+  args: []
+  # Extra env for the engine container (e.g. HF_TOKEN from a Secret).
+  env: []
+  resources:
+    requests:
+      cpu: "2"
+      memory: 8Gi
+    limits:
+      memory: 32Gi
+  modelCache:
+    enabled: true
+    size: 50Gi
+    storageClass: ""
+
+service:
+  type: ClusterIP
+  port: 8080
